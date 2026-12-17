@@ -597,4 +597,39 @@ public interface CenterSkillIconsConfig extends Config
         return 3;
     }
 
+    // SECTION - Total level
+
+    @ConfigSection(
+            name="Total level",
+            description="Change the positions of the total level text",
+            position=200,
+            closedByDefault = true
+    )
+    String SECTION_TOTAL_LEVEL = "totalLevel";
+
+    String ITEM_TOTAL_LEVEL_POSITION_X = "positionTotalLevelX";
+    String ITEM_TOTAL_LEVEL_POSITION_Y = "positionTotalLevelY";
+
+    @ConfigItem(
+            keyName=ITEM_TOTAL_LEVEL_POSITION_X,
+            name="Total level X",
+            description="Total level text X coordinate.",
+            section=SECTION_TOTAL_LEVEL,
+            position=1
+    )
+    default int positionTotalLevelX() {
+        return 2;
+    }
+
+    @ConfigItem(
+            keyName=ITEM_TOTAL_LEVEL_POSITION_Y,
+            name="Total level Y",
+            description="Total level text Y coordinate.",
+            section=SECTION_TOTAL_LEVEL,
+            position=2
+    )
+    default int positionTotalLevelY() {
+        return 2;
+    }
+
 }

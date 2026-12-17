@@ -32,6 +32,8 @@ public class CenterSkillIconsPlugin extends Plugin
 	private static final int SKILL_ICON_FOREGROUND_INDEX = 3; // NOTE: Subject to change--find dynamically?
 	private HashMap<Skill, Coordinate> originalPositions;
 	private HashMap<Skill, Coordinate> preferredPositions; // Configuration variable
+	private Coordinate originalTotalLevelPosition;
+	private Coordinate preferredTotalLevelPosition; // Configuration variable
 
 	@Inject private Client client;
 	@Inject private CenterSkillIconsConfig config;
@@ -39,7 +41,7 @@ public class CenterSkillIconsPlugin extends Plugin
 
 	/**
 	 * Initialized the plugin when it is enabled.
-	 * Stores the original positions of the skill icons and sets them to their centered positions.
+	 * Stores the original positions of the skill icons and total level text and sets them to their centered positions.
 	 */
 	@Override
 	protected void startUp() throws Exception
@@ -51,7 +53,7 @@ public class CenterSkillIconsPlugin extends Plugin
 
 	/**
 	 * Cleans up the plugin when it is disabled.
-	 * Resets all skill icons to their original positions.
+	 * Resets all skill icons and the total level text to their original positions.
 	 */
 	@Override
 	protected void shutDown() throws Exception
@@ -60,7 +62,8 @@ public class CenterSkillIconsPlugin extends Plugin
 	}
 
 	/**
-	 * Updates the positions for the skill icons whenever the plugin's configuration has been changed.
+	 * Updates the positions for the skill icons and total level text whenever the plugin's configuration has been
+	 * changed.
 	 * @param event The event received upon change of configuration.
 	 */
 	@Subscribe
@@ -72,7 +75,7 @@ public class CenterSkillIconsPlugin extends Plugin
 	}
 
 	/**
-	 * Update icon positions when skills panel-related scripts are executed.
+	 * Update icon and total level text positions when skills panel-related scripts are executed.
 	 * @param event The event received after a script is fired.
 	 */
 	@Subscribe
@@ -88,7 +91,7 @@ public class CenterSkillIconsPlugin extends Plugin
 	}
 
 	/**
-	 * Updates the stored skill positions with values determined by the plugin configuration.
+	 * Updates the stored skill and total level positions with values determined by the plugin configuration.
 	 */
 	public void updateConfig() {
 		if (preferredPositions == null) {
@@ -118,10 +121,12 @@ public class CenterSkillIconsPlugin extends Plugin
 		preferredPositions.put(SkillData.WOODCUTTING.skill, new Coordinate(config.positionWoodcuttingX(), config.positionWoodcuttingY()));
 		preferredPositions.put(SkillData.FARMING.skill, new Coordinate(config.positionFarmingX(), config.positionFarmingY()));
 		preferredPositions.put(SkillData.SAILING.skill, new Coordinate(config.positionSailingX(), config.positionSailingY()));
+
+		preferredTotalLevelPosition = new Coordinate(config.positionTotalLevelX(), config.positionTotalLevelY());
 	}
 
 	/**
-	 * Captures and stores the original positions of all skill icons in the skills panel.
+	 * Captures and stores the original positions of all skill icons and the total level text in the skills panel.
 	 * The overall intention is to only store positions once on the first call or after being reset, and to prohibit
 	 * the execution of other operations until these positions have been stored.
 	 * Validates that positions for all skills were found before committing the values to storage.
@@ -146,26 +151,42 @@ public class CenterSkillIconsPlugin extends Plugin
 		if (!temporary.isEmpty() && (temporary.values().toArray().length == SkillData.values().length)) {
 			originalPositions = temporary;
 		}
+
+		Widget totalLevelText = client.getWidget(InterfaceID.Stats.TOTAL_TEXT6);
+		if (totalLevelText != null)
+		{
+			originalTotalLevelPosition = new Coordinate(totalLevelText.getOriginalX(), totalLevelText.getOriginalY());
+		}
 	}
 
 	/**
-	 * Sets the icons in the skills panel to their default corrected positions.
-	 * The default positions are specified in the SkillData enum.
+	 * Sets the icons and total level text in the skills panel to their preferred positions. These positions come from
+	 * the plugin settings.
 	 */
 	private void updatePositions()
 	{
 		if (originalPositions == null || preferredPositions == null) return;
-		setPositions(preferredPositions);
+		setSkillPositions(preferredPositions);
+		if (originalTotalLevelPosition == null || preferredTotalLevelPosition == null) return;
+		setTotalLevelPosition(preferredTotalLevelPosition);
 	}
 
 	/**
-	 * Sets the icons in the skills panel to their original positions.
+	 * Sets the icons and total level text in the skills panel to their original positions.
 	 */
 	private void resetPositions()
 	{
-		if (originalPositions == null) return;
-		setPositions(originalPositions);
+		if (originalPositions != null)
+		{
+			setSkillPositions(originalPositions);
+		}
 		originalPositions = null;
+
+		if (originalTotalLevelPosition != null)
+		{
+			setTotalLevelPosition(originalTotalLevelPosition);
+		}
+		originalTotalLevelPosition = null;
 	}
 
 	/**
@@ -192,10 +213,10 @@ public class CenterSkillIconsPlugin extends Plugin
 	}
 
 	/**
-	 * Sets the positions of the icons in the skills panels to the coordinates specified in the mapping.
+	 * Sets the positions of the icons in the skills panel to the coordinates specified in the mapping.
 	 * @param mapping A hashmap mapping skills to their target coordinates.
 	 */
-	private void setPositions(HashMap<Skill, Coordinate> mapping)
+	private void setSkillPositions(HashMap<Skill, Coordinate> mapping)
 	{
 		Widget skillsPanel = client.getWidget(InterfaceID.Stats.UNIVERSE);
 		if (skillsPanel == null) return;
@@ -214,6 +235,17 @@ public class CenterSkillIconsPlugin extends Plugin
 				moveWidget(icon, coordinates.getX(), coordinates.getY());
 			}
 		}
+	}
+
+	/**
+	 * Sets the position of the total level text in the skills panel to the specified coordinates.
+	 * @param coordinates The coordinates to move the total level text to.
+	 */
+	private void setTotalLevelPosition(Coordinate coordinates)
+	{
+		Widget totalLevelText = client.getWidget(InterfaceID.Stats.TOTAL_TEXT6);
+		if (totalLevelText == null) return;
+		moveWidget(totalLevelText, coordinates.getX(), coordinates.getY());
 	}
 
 	@Provides

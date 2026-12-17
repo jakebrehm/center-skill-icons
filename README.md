@@ -14,5 +14,6 @@ introduction of the sailing skill. The issue becomes more noticeable the lower t
 </div>
 
 Since each user's perception of "centered" will be different, especially with empty space on the sides of some icons 
-creating the illusion of lopsidedness, the positions of the skill icons are configurable in the plugin settings. 
-The defaults are set to values that are hopefully good enough out of the box.
+creating the illusion of lopsidedness, the positions of the skill icons are configurable in the plugin settings. If
+you're unhappy with the position of the total level text, you can change that as well. The defaults are set to values
+that are hopefully good enough out of the box.
